@@ -58,12 +58,37 @@ window.addEventListener("scroll", updateActiveLink);
 
 // Form submission
 document
-  .querySelector(".contact-form")
-  .addEventListener("submit", function (e) {
+  .getElementById("contact-form")
+  .addEventListener("submit", async function (e) {
     e.preventDefault();
-    // Simulate form submission
-    alert("Thank you for your message! We will get back to you soon.");
-    this.reset();
+
+    const form = e.target;
+    const formData = {
+      name: form.name.value.trim(),
+      email: form.email.value.trim(),
+      message: form.message.value.trim(),
+    };
+
+    try {
+      const response = await fetch("/.netlify/functions/contact", {
+        method: "POST",
+        body: JSON.stringify(formData),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert("Thank you for your message! We will get back to you soon.");
+        form.reset();
+      } else {
+        alert("Error: " + (result.message || "Something went wrong."));
+      }
+    } catch (error) {
+      alert("Error: " + error.message);
+    }
   });
 
 // Intersection Observer for fade-in animation
